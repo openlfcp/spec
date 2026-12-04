@@ -451,6 +451,8 @@ A client loads the second element using the corresponding Automerge full-documen
 
 After loading a Snapshot, the client applies all LFCP Data Units beyond the Snapshot frontier.
 
+A Snapshot is a derived accelerator, not part of the history of a resource. The server keeps only the latest Snapshot per (resource, publisher); a superseded Snapshot MAY be dropped, and it is excluded from a profile's history accounting (for example a byte budget on a resource's history), which counts all Data Units plus only the latest Snapshot(s). Data Units, `control_exec` and every other piece of deduplication evidence are never deleted for that accounting or otherwise (Section 56 is unchanged for them).
+
 A profile MAY require a reader to admit the changes a Snapshot covers before it uses the loaded state (SERVICE-CONTROL-PROFILE-01 §2.5); a Snapshot that fails that admission is rejected and the reader falls back to the units, as for a rejected Snapshot (Section 13.1). It never truncates history (Section 56).
 
 ### 13.1 Snapshot expansion limits

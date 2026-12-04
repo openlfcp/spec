@@ -119,6 +119,8 @@ A change that fails a check fails the Snapshot, as it would be refused as a unit
 
 **History is not truncated.** Loading a Snapshot never deletes, rewrites or hides a unit or a change (SOP §56): the units stay accepted and available, and a reader MAY fetch and replay any of them. A later Key Epoch Record that moves a covered unit beyond its cutoff discards the Snapshot-derived state and rebuilds from accepted units (W §29.3).
 
+**A Snapshot is a derived accelerator, not C history.** The server retains only the **latest** Snapshot per (resource, publisher); a superseded Snapshot MAY be dropped, and it is not counted as C history. The C history budget (ARCHITECTURE §3.5, at most 20 MiB per synthetic year) counts **all Data Units plus the latest Snapshot(s) only**. Data Units, `control_exec` and every other piece of deduplication evidence are **never** deleted, for the budget or otherwise (SOP §56 is unchanged for them). Cold connect is the latest Snapshot plus the tail of units beyond its frontier. The retained Snapshot still carries every change of the units it covers (above), so writer classes are still re-checked against the verified units under steps 2–4 of §2.5 above.
+
 *Informative.* This is what lets a new personal device reach the current state of `C` in a "Snapshot + tail" time (ARCHITECTURE §3.5) without trusting the publisher of the Snapshot: the cost of a reader is the fetch and decryption of covered units, the admission checks, and one load, not a replay through the engine.
 
 ---
@@ -301,7 +303,7 @@ The link in `args.link` lets its holder read `I` as `J_X` until `I` is rotated (
 - **Heartbeat.** The service writes `status.heartbeatAt` at least every 30 minutes, and state transitions at once but at most once a minute per binding. Clients display "last heard" from `heartbeatAt`. A binding is "Up to date" only when `lastCompleteCheckAt` is at most 75 minutes old, `pending.toApple`, `pending.toLfcp`, `refused` and `unconfirmed` are `0`, and `needsAttention` is absent.
 - **Readers** (*informative* summary of §1): the personal devices of `R` that hold `C`, and the base installation. Content: the Mac's status and versions, section and list names, at most five task titles per question or preview, and section pairing links (§8.3).
 - **Deletion for display.** The service SHOULD delete a final request with its `events`, `cancels` and `pairing`, an answered question and its answers, 7 days after they became final. Deletion removes nothing from history (SOP §56) and is never the service's deduplication boundary (§10).
-- **Snapshots** follow SOP §13 and are published by the human's clients; the service does not publish them. A reader loads one only with the admission of §2.5.
+- **Snapshots** follow SOP §13 and are published by the human's clients; the service does not publish them. The server keeps only the latest Snapshot per (resource, publisher) and does not count superseded ones as history; it never deletes units, `control_exec` or other deduplication evidence (§2.5). A reader loads one only with the admission of §2.5.
 
 ---
 
